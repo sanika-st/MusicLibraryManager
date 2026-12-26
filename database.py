@@ -96,3 +96,37 @@ def get_genre_count():
     result = cursor.fetchall()
     conn.close()
     return result
+
+def delete_song(song_id):
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "DELETE FROM songs WHERE song_id = ?",
+        (song_id,)
+    )
+
+    deleted = cursor.rowcount
+
+    conn.commit()
+    conn.close()
+
+    return deleted > 0
+
+def update_song(song_id, song_title, artist, genre, rating):
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE songs
+        SET song_title = ?, artist = ?, genre = ?, rating = ?
+        WHERE song_id = ?
+    """, (song_title, artist, genre, rating, song_id))
+
+    conn.commit()
+    updated = cursor.rowcount
+    conn.close()
+
+    return updated > 0
+
+

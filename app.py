@@ -653,7 +653,7 @@ elif menu == "➕ Add Song":
 # ---------------- VIEW SONGS ----------------
 
 elif menu == "🎵 View Songs":
-
+    
     st.markdown("""
     <div class="hero">
         <div class="hero-label">YOUR PERSONAL COLLECTION</div>
@@ -664,8 +664,10 @@ elif menu == "🎵 View Songs":
 
     songs = database.get_songs()
 
-    st.markdown('<div class="section-title">All Your Tracks</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-title">All Your Tracks</div>',
+        unsafe_allow_html=True
+    )
 
     if songs:
 
@@ -680,16 +682,101 @@ elif menu == "🎵 View Songs":
             or search.lower() in str(song[2]).lower()
         ]
 
-        st.caption(f"Showing {len(filtered_songs)} of {len(songs)} songs")
+        st.caption(
+            f"Showing {len(filtered_songs)} of {len(songs)} songs"
+        )
 
         if filtered_songs:
-            for song in filtered_songs:
-                render_song_card(song)
-        else:
-            st.warning("No matching songs found.")
 
-    else:
-        st.info("Your music library is empty. Add some songs first!")
+            for song in filtered_songs:
+
+               
+                render_song_card(song)
+
+                # EDIT SONG
+                with st.expander(f"✏️ Edit {song[1]}"):
+
+                    with st.form(key=f"edit_form_{song[0]}"):
+
+                        new_title = st.text_input(
+                            "Song Title",
+                            value=song[1]
+                        )
+
+                        new_artist = st.text_input(
+                            "Artist",
+                            value=song[2]
+                        )
+
+                        genres = [
+                            "Pop", "Rock", "Hip-Hop", "Classical",
+                            "Jazz", "Electronic", "Other"
+                        ]
+
+                        new_genre = st.selectbox(
+                            "Genre",
+                            genres,
+                            index=genres.index(song[3])
+                            if song[3] in genres else 0
+                        )
+
+                        new_rating = st.slider(
+                            "Rating",
+                            min_value=0.0,
+                            max_value=5.0,
+                            value=float(song[4]),
+                            step=0.5
+                        )
+
+                        if st.form_submit_button("💾 Save Changes"):
+
+                            if new_title.strip() and new_artist.strip():
+
+                                updated = database.update_song(
+                                    song[0],
+                                    new_title.strip(),
+                                    new_artist.strip(),
+                                    new_genre,
+                                    new_rating
+                                )
+
+                                if updated:
+                                    st.success("Song updated successfully!")
+                                    st.rerun()
+                                else:
+                                    st.error("Could not update song.")
+
+                            else:
+                                st.error(
+                                    "Song title and artist cannot be empty."
+                                )
+
+                # DELETE SONG
+                with st.expander(f"🗑️ Delete {song[1]}"):
+
+                    st.warning(
+                        f"Are you sure you want to delete "
+                        f"'{song[1]}' by {song[2]}?"
+                    )
+
+                    confirm = st.checkbox(
+                        "Yes, I want to delete this song",
+                        key=f"confirm_delete_{song[0]}"
+                    )
+
+                    if st.button(
+                        "Delete Song",
+                        key=f"delete_{song[0]}",
+                        disabled=not confirm
+                    ):
+
+                        deleted = database.delete_song(song[0])
+
+                        if deleted:
+                            st.success("Song deleted successfully!")
+                            st.rerun()
+                        else:
+                            st.error("Song could not be deleted.")
 
 
 # ---------------- ANALYTICS ----------------
