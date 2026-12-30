@@ -1,417 +1,258 @@
 
 import streamlit as st
 import pandas as pd
-import database
+from collections import Counter
 import html
-import hashlib
+import database
 
-# ---------------- PAGE CONFIGURATION ----------------
+# ---------------------------------
+# PAGE CONFIGURATION
+# ---------------------------------
 
 st.set_page_config(
     page_title="Music Library Manager",
-    page_icon="🎧",
+    page_icon="🎵",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
+# Create database table
 database.create_table()
 
-# ---------------- DESIGN CONFIGURATION ----------------
+# ---------------------------------
+# CUSTOM CSS - SOFT LAVENDER THEME
+# ---------------------------------
 
 st.markdown("""
 <style>
 
-/* GLOBAL */
-
+/* Main background */
 .stApp {
-    background: #101116;
-    color: #f5f5f7;
+    background: #F3EFFB;
+    color: #302744;
 }
 
+/* Main content spacing */
 .block-container {
     padding-top: 2rem;
     padding-bottom: 3rem;
-    max-width: 1450px;
 }
 
-h1, h2, h3, h4, p, label {
-    color: #f5f5f7;
-}
-
-[data-testid="stHeader"] {
-    background: transparent;
-}
-
-/* SIDEBAR */
-
+/* Sidebar */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #191927, #111119);
-    border-right: 1px solid #303040;
+    background: linear-gradient(
+        180deg,
+        #E6DDF5,
+        #D8C9EE
+    );
 }
 
-[data-testid="stSidebar"] .block-container {
-    padding-top: 2rem;
+/* Sidebar text */
+[data-testid="stSidebar"] * {
+    color: #35234D;
 }
 
-.sidebar-brand {
-    padding: 22px 15px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #7657ff, #c15cff);
-    text-align: center;
-    margin-bottom: 25px;
-    box-shadow: 0 8px 30px #7657ff33;
+/* Main headings */
+h1, h2, h3, h4 {
+    color: #49316B !important;
 }
 
-.sidebar-brand h1 {
-    color: white !important;
-    font-size: 25px;
-    margin: 0;
+/* Paragraphs */
+p {
+    color: #514663;
 }
 
-.sidebar-brand p {
-    color: #eee5ff;
-    font-size: 10px;
-    letter-spacing: 2px;
-    margin: 6px 0 0;
-}
-
-.sidebar-heading {
-    color: #9999ad;
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 2px;
-    margin: 20px 0 10px;
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] label {
-    background: #222231;
-    padding: 11px 13px;
-    border-radius: 11px;
-    border: 1px solid #303040;
-    margin-bottom: 7px;
-    transition: 0.2s;
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-    background: #34334b;
-    border-color: #a78bfa;
-}
-
-.sidebar-collection {
-    background: linear-gradient(135deg, #29233f, #202033);
-    border: 1px solid #51436d;
-    border-radius: 15px;
-    padding: 17px;
-    margin-top: 25px;
-}
-
-.sidebar-collection h4 {
-    color: #c4a7ff;
-    margin: 0 0 7px;
-}
-
-.sidebar-collection h2 {
-    font-size: 29px;
-    margin: 0;
-}
-
-.sidebar-collection p {
-    color: #b7b4c7;
-    font-size: 12px;
-    margin-bottom: 0;
-}
-
-/* HERO */
-
+/* Hero section */
 .hero {
-    background:
-        radial-gradient(circle at 85% 20%, #b85cff88, transparent 32%),
-        linear-gradient(115deg, #30205e, #51318c 55%, #25224e);
-    border: 1px solid #7858b7;
-    padding: 38px;
-    border-radius: 24px;
-    margin-bottom: 30px;
-    box-shadow: 0 12px 40px #00000040;
-}
-
-.hero-label {
-    color: #dfcaff;
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 3px;
+    background: linear-gradient(
+        120deg,
+        #B99AD9,
+        #D9C5EF,
+        #E9DDF7
+    );
+    padding: 35px;
+    border-radius: 22px;
+    margin-bottom: 25px;
+    color: #35234D;
+    box-shadow: 0 5px 18px rgba(87, 57, 120, 0.10);
 }
 
 .hero h1 {
-    font-size: 39px;
-    color: white !important;
-    margin: 12px 0;
+    color: #35234D !important;
+    font-size: 36px;
+    margin-bottom: 8px;
 }
 
 .hero p {
-    color: #e4d9ff;
-    font-size: 15px;
+    color: #49365F;
+    font-size: 16px;
 }
 
-/* SECTION HEADINGS */
-
-.section-title {
-    font-size: 21px;
-    font-weight: 700;
-    color: #ffffff;
-    margin: 25px 0 15px;
-}
-
-/* STAT CARDS */
-
+/* Statistics cards */
 .stat-card {
-    background: linear-gradient(145deg, #242438, #191923);
-    border: 1px solid #37364d;
-    border-radius: 17px;
+    background: #FFFFFF;
     padding: 22px;
-    min-height: 135px;
-    transition: 0.2s;
+    border-radius: 17px;
+    border: 1px solid #E5D9F2;
+    box-shadow: 0 4px 12px rgba(91, 65, 120, 0.07);
+    min-height: 125px;
 }
 
-.stat-card:hover {
-    transform: translateY(-4px);
-    border-color: #a78bfa;
-}
-
-.stat-icon {
-    font-size: 25px;
-}
-
-.stat-label {
-    color: #aaa9bd;
-    font-size: 13px;
-    margin-top: 12px;
+.stat-title {
+    color: #79688F;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .stat-value {
-    color: #ffffff;
+    color: #593B7D;
     font-size: 27px;
-    font-weight: 750;
-    margin-top: 3px;
-    overflow-wrap: anywhere;
+    font-weight: 700;
+    margin-top: 10px;
 }
 
-/* GENRE CARDS */
-
-.genre-card {
-    padding: 21px;
-    border-radius: 17px;
-    min-height: 145px;
-    border: 1px solid #ffffff25;
-    margin-bottom: 12px;
-    transition: 0.2s;
-}
-
-.genre-card:hover {
-    transform: translateY(-4px);
-}
-
-.genre-card h2 {
-    font-size: 30px;
-    margin: 0;
-}
-
-.genre-card h3 {
-    font-size: 18px;
-    margin: 10px 0 4px;
-}
-
-.genre-card p {
-    color: #eee;
-    font-size: 12px;
-}
-
-/* SONG CARDS */
-
+/* Song cards */
 .song-card {
     display: flex;
     align-items: center;
-    gap: 17px;
-    background: linear-gradient(120deg, #252537, #1b1b28);
-    border: 1px solid #37364a;
+    background: #FFFFFF;
+    border: 1px solid #E4D9F2;
     border-radius: 16px;
-    padding: 15px;
-    margin-bottom: 13px;
-    transition: 0.2s;
-}
-
-.song-card:hover {
-    background: #302d46;
-    border-color: #9275db;
-    transform: translateX(3px);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 10px rgba(91, 65, 120, 0.06);
 }
 
 .album-art {
-    width: 68px;
-    height: 68px;
-    min-width: 68px;
-    border-radius: 12px;
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+    border-radius: 13px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 30px;
-    box-shadow: 0 5px 16px #00000045;
+    margin-right: 17px;
 }
 
 .song-info {
-    flex: 1;
+    flex-grow: 1;
 }
 
 .song-info h4 {
-    margin: 0 0 6px;
-    font-size: 16px;
-    color: white;
+    margin: 0;
+    color: #49316B;
+    font-size: 17px;
 }
 
 .song-info p {
-    color: #aaa9bd;
-    margin: 0;
-    font-size: 12px;
+    margin: 5px 0 0 0;
+    color: #81738F;
+    font-size: 13px;
 }
 
 .song-rating {
-    color: #f9c74f;
+    color: #7955A6;
     font-weight: bold;
     white-space: nowrap;
 }
 
-/* FEATURED PANEL */
-
-.feature-panel {
-    background: linear-gradient(135deg, #24213b, #302344);
-    border: 1px solid #5a477c;
-    border-radius: 19px;
-    padding: 23px;
-    min-height: 160px;
+/* Genre cards */
+.genre-card {
+    background: #FFFFFF;
+    border: 1px solid #E5D9F2;
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(91, 65, 120, 0.05);
 }
 
-.feature-panel h3 {
-    color: #d5b8ff;
+.genre-card h3 {
+    margin: 0;
+    color: #694A91 !important;
 }
 
-.feature-panel p {
-    color: #c5bfd3;
+.genre-card p {
+    margin: 6px 0 0 0;
+    color: #81738F;
 }
 
-/* FORMS */
-
-[data-testid="stForm"] {
-    background: linear-gradient(145deg, #222234, #191923);
-    border: 1px solid #39384e;
-    border-radius: 18px;
-    padding: 25px;
-}
-
-[data-testid="stTextInput"] input {
-    background: #29293b;
+/* Buttons */
+.stButton > button {
+    background: #8D6BB5;
     color: white;
-    border: 1px solid #48465e;
+    border: none;
     border-radius: 10px;
+    padding: 9px 18px;
+    font-weight: 600;
 }
 
-[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-    background: #29293b;
-    color: white;
-    border-color: #48465e;
-}
-
-[data-testid="stSlider"] {
-    padding-top: 10px;
-}
-
-/* BUTTONS */
-
-.stButton > button,
-[data-testid="stFormSubmitButton"] button {
-    background: linear-gradient(100deg, #8457ef, #bd60df);
-    color: white;
-    border: none;
-    border-radius: 11px;
-    padding: 10px 20px;
-    font-weight: bold;
-    transition: 0.2s;
-}
-
-.stButton > button:hover,
-[data-testid="stFormSubmitButton"] button:hover {
-    background: linear-gradient(100deg, #a17bff, #d47cf0);
+.stButton > button:hover {
+    background: #704B9B;
     color: white;
     border: none;
 }
 
-/* METRICS AND TABLES */
-
-[data-testid="stMetric"] {
-    background: #242438;
-    padding: 17px;
-    border: 1px solid #39384e;
-    border-radius: 14px;
+/* Form buttons */
+.stFormSubmitButton > button {
+    background: #8D6BB5;
+    color: white;
+    border-radius: 10px;
+    border: none;
 }
 
-[data-testid="stMetricValue"] {
-    color: #c4a7ff;
+/* Inputs */
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"],
+.stTextArea textarea {
+    background-color: #FFFFFF;
+    border-radius: 9px;
 }
 
-[data-testid="stDataFrame"] {
-    border: 1px solid #39384e;
+/* Expanders */
+[data-testid="stExpander"] {
+    background: #FFFFFF;
+    border: 1px solid #E5D9F2;
     border-radius: 12px;
 }
 
+/* Dividers */
 hr {
-    border-color: #38374b;
+    border-color: #DDD0ED;
 }
 
-/* SEARCH */
-
-[data-testid="stTextInput"] label {
-    color: #d6d1e4;
-}
-
-.stCaption {
-    color: #aaa9bd;
-}
-
-/* FOOTER */
-
+/* Footer */
 .footer {
     text-align: center;
+    color: #8B7B9D;
     padding: 25px;
-    color: #77778c;
-    font-size: 11px;
-    letter-spacing: 2px;
+    font-size: 13px;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 
-# ---------------- HELPER FUNCTIONS ----------------
+# ---------------------------------
+# HELPER FUNCTIONS
+# ---------------------------------
 
 def safe(value):
     return html.escape(str(value))
 
 
-def get_artwork(song_title):
-    colors = [
-        "linear-gradient(135deg,#ff6b6b,#8e44ad)",
-        "linear-gradient(135deg,#00b4d8,#0077b6)",
-        "linear-gradient(135deg,#f72585,#7209b7)",
-        "linear-gradient(135deg,#ff9f1c,#e71d36)",
-        "linear-gradient(135deg,#06d6a0,#118ab2)",
-        "linear-gradient(135deg,#9b5de5,#f15bb5)"
+def get_artwork(title):
+    artworks = [
+        ("linear-gradient(135deg,#C5A5E8,#E7D8F6)", "🎵"),
+        ("linear-gradient(135deg,#A9B5E8,#D9DDF8)", "🎧"),
+        ("linear-gradient(135deg,#E9B8D0,#F5D9E6)", "🎼"),
+        ("linear-gradient(135deg,#B9D8D0,#DDF0E8)", "🎹"),
+        ("linear-gradient(135deg,#EBC9A7,#F7E5D1)", "🎤")
     ]
 
-    icons = ["🎧", "🎵", "🎹", "🎸", "🎤", "🎼"]
-
-    index = int(hashlib.md5(
-        str(song_title).encode()
-    ).hexdigest(), 16) % len(colors)
-
-    return colors[index], icons[index]
+    index = sum(ord(char) for char in str(title)) % len(artworks)
+    return artworks[index]
 
 
 def render_song_card(song):
@@ -436,419 +277,400 @@ def render_song_card(song):
     """, unsafe_allow_html=True)
 
 
-def render_stat(icon, label, value):
+def render_stat(title, value, emoji):
     st.markdown(f"""
     <div class="stat-card">
-        <div class="stat-icon">{icon}</div>
-        <div class="stat-label">{label}</div>
+        <div class="stat-title">{emoji} {title}</div>
         <div class="stat-value">{safe(value)}</div>
     </div>
     """, unsafe_allow_html=True)
 
 
-# ---------------- SIDEBAR ----------------
+def get_statistics(songs):
+    total = len(songs)
 
-total_songs = database.get_total_songs()
+    artists = Counter(song[2] for song in songs)
+    genres = Counter(song[3] for song in songs)
 
-st.sidebar.markdown("""
-<div class="sidebar-brand">
-    <h1>🎧 MUSIC HUB</h1>
-    <p>YOUR PERSONAL MUSIC SPACE</p>
-</div>
+    frequent_artist = (
+        artists.most_common(1)[0][0]
+        if artists else "N/A"
+    )
 
-<div class="sidebar-heading">YOUR WORKSPACE</div>
-""", unsafe_allow_html=True)
+    return total, frequent_artist, genres
 
-menu = st.sidebar.radio(
+
+# ---------------------------------
+# GET DATABASE RECORDS
+# ---------------------------------
+
+songs = database.get_songs()
+
+total_songs, frequent_artist, genre_counts = get_statistics(songs)
+
+
+# ---------------------------------
+# SIDEBAR NAVIGATION
+# ---------------------------------
+
+st.sidebar.markdown(
+    "<h1 style='font-size:27px;'>🎵 Music Library</h1>",
+    unsafe_allow_html=True
+)
+
+st.sidebar.markdown("### Your personal music space")
+
+page = st.sidebar.radio(
     "Navigation",
     [
         "🏠 Dashboard",
         "➕ Add Song",
-        "🎵 View Songs",
+        "🎧 View Songs",
         "📊 Analytics"
-    ],
-    label_visibility="collapsed"
+    ]
 )
 
-st.sidebar.markdown(f"""
-<div class="sidebar-collection">
-    <h4>💜 YOUR COLLECTION</h4>
-    <h2>{total_songs} Songs</h2>
-    <p>Your favourite music, all in one place.</p>
-</div>
-""", unsafe_allow_html=True)
+st.sidebar.markdown("---")
 
-st.sidebar.markdown("""
-<div class="footer">
-    MADE FOR MUSIC LOVERS
-</div>
-""", unsafe_allow_html=True)
+st.sidebar.markdown(
+    "**Music Library Manager**"
+)
+
+st.sidebar.caption("Organize your music collection.")
 
 
-# ---------------- DASHBOARD ----------------
+# ---------------------------------
+# DASHBOARD
+# ---------------------------------
 
-if menu == "🏠 Dashboard":
-
-    total = database.get_total_songs()
-    artist = database.get_frequent_artist()
-    genres = database.get_genre_count()
-    songs = database.get_songs()
+if page == "🏠 Dashboard":
 
     st.markdown("""
     <div class="hero">
-        <div class="hero-label">WELCOME TO YOUR MUSIC WORLD</div>
-        <h1>Discover Your Sound ✨</h1>
-        <p>Your songs. Your artists. Your vibe.</p>
-        <p>One beautiful space for every song you love.</p>
+        <h1>Welcome to Your Music World 🎶</h1>
+        <p>
+            Organize your favourite songs, discover your music
+            collection and enjoy every beat.
+        </p>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="section-title">Your Library Overview</div>',
-                unsafe_allow_html=True)
+    st.subheader("Your Music Overview")
 
-    c1, c2, c3 = st.columns(3)
+    col1, col2 = st.columns(2)
 
-    with c1:
-        render_stat("🎵", "TOTAL SONGS", total)
-
-    with c2:
+    with col1:
         render_stat(
-            "🎤",
-            "MOST PLAYED ARTIST",
-            artist[0] if artist else "No Data"
+            "Total Songs",
+            total_songs,
+            "🎵"
         )
 
-    with c3:
-        render_stat("🎼", "MUSIC GENRES", len(genres))
+    with col2:
+        render_stat(
+            "Most Frequent Artist",
+            frequent_artist,
+            "🎤"
+        )
 
-    st.markdown('<div class="section-title">Explore Your Genres</div>',
-                unsafe_allow_html=True)
+    st.markdown("---")
 
-    if genres:
-
-        genre_styles = [
-            ("linear-gradient(135deg,#5936a5,#a65eea)", "🎹"),
-            ("linear-gradient(135deg,#087e8b,#16b5a7)", "🎸"),
-            ("linear-gradient(135deg,#b83280,#ee6c9e)", "🎤"),
-            ("linear-gradient(135deg,#a45b15,#e6a23c)", "🎧"),
-            ("linear-gradient(135deg,#185adb,#55a5ff)", "🎼")
-        ]
-
-        cols = st.columns(min(len(genres), 3))
-
-        for i, (genre, count) in enumerate(genres):
-            color, icon = genre_styles[i % len(genre_styles)]
-
-            with cols[i % len(cols)]:
-                st.markdown(f"""
-                <div class="genre-card"
-                     style="background:{color}">
-                    <h2>{icon}</h2>
-                    <h3>{safe(genre)}</h3>
-                    <p>{count} SONGS IN YOUR LIBRARY</p>
-                </div>
-                """, unsafe_allow_html=True)
-
-    else:
-        st.info("Add songs to explore your music genres!")
-
-    st.markdown('<div class="section-title">Recently Added Tracks</div>',
-                unsafe_allow_html=True)
+    st.subheader("Recently Added Songs")
 
     if songs:
-        for song in reversed(songs[-5:]):
+        for song in songs[-5:][::-1]:
             render_song_card(song)
     else:
-        st.info("Your library is empty. Add your first song!")
+        st.info("Your music library is empty. Add your first song!")
 
-    st.markdown("""
-    <div class="footer">
-        MUSIC IS THE LANGUAGE OF THE SOUL 🎶
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown("---")
+
+    st.subheader("Explore Your Library")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("### ➕ Add your favourite songs")
+        st.write("Grow your personal music collection.")
+
+    with col2:
+        st.markdown("### 📊 View music analytics")
+        st.write("Explore your genres and artists.")
 
 
-# ---------------- ADD SONG ----------------
+# ---------------------------------
+# ADD SONG
+# ---------------------------------
 
-elif menu == "➕ Add Song":
+elif page == "➕ Add Song":
 
     st.markdown("""
     <div class="hero">
-        <div class="hero-label">GROW YOUR COLLECTION</div>
-        <h1>Add a New Track 🎶</h1>
-        <p>Every great music collection starts with a song.</p>
+        <h1>🎵 Add a New Song</h1>
+        <p>Add your favourite music to your personal collection.</p>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="section-title">Song Information</div>',
-                unsafe_allow_html=True)
+    with st.form("add_song_form", clear_on_submit=True):
 
-    st.write("Enter the details of your favourite track.")
+        song_title = st.text_input("Song Title")
 
-    with st.form("add_song_form"):
+        artist = st.text_input("Artist")
 
-        song_title = st.text_input(
-            "Song Title",
-            placeholder="e.g. Shape of You"
-        )
-
-        artist = st.text_input(
-            "Artist Name",
-            placeholder="e.g. Ed Sheeran"
-        )
-
-        genre = st.selectbox(
-            "Music Genre",
+        genre_option = st.selectbox(
+            "Genre",
             [
                 "Pop",
                 "Rock",
+                "Electronic",
+                "Hip-Hop",
                 "Classical",
                 "Jazz",
-                "Hip-Hop",
-                "Electronic",
+                "Romantic",
                 "Other"
             ]
         )
 
+        if genre_option == "Other":
+            genre = st.text_input("Enter Genre")
+        else:
+            genre = genre_option
+
         rating = st.slider(
-            "Your Rating ⭐",
-            min_value=1.0,
+            "Rating",
+            min_value=0.0,
             max_value=5.0,
-            value=3.0,
+            value=4.0,
             step=0.5
         )
 
-        submit = st.form_submit_button(
-            "✨ Add to My Collection",
-            use_container_width=True
+        submitted = st.form_submit_button(
+            "➕ Add Song"
         )
 
-        if submit:
+        if submitted:
 
-            if song_title.strip() and artist.strip():
+            if song_title.strip() and artist.strip() and genre.strip():
 
                 database.add_song(
                     song_title.strip(),
                     artist.strip(),
-                    genre,
+                    genre.strip(),
                     rating
                 )
 
-                st.success(
-                    f"🎵 {song_title} added successfully!"
-                )
-
-                st.balloons()
+                st.success("Song added successfully! 🎉")
+                st.rerun()
 
             else:
-                st.error("Please enter both Song Title and Artist.")
-
-    st.markdown("""
-    <div class="footer">
-        EVERY SONG DESERVES A PLACE IN YOUR COLLECTION
-    </div>
-    """, unsafe_allow_html=True)
+                st.error("Please fill in all the fields.")
 
 
-# ---------------- VIEW SONGS ----------------
+# ---------------------------------
+# VIEW SONGS
+# ---------------------------------
 
-elif menu == "🎵 View Songs":
-    
+elif page == "🎧 View Songs":
+
     st.markdown("""
     <div class="hero">
-        <div class="hero-label">YOUR PERSONAL COLLECTION</div>
-        <h1>The Music Library 🎧</h1>
-        <p>Browse, search and rediscover your favourite tracks.</p>
+        <h1>🎧 Your Music Collection</h1>
+        <p>Search, explore, edit and manage your songs.</p>
     </div>
     """, unsafe_allow_html=True)
 
-    songs = database.get_songs()
-
-    st.markdown(
-        '<div class="section-title">All Your Tracks</div>',
-        unsafe_allow_html=True
+    search = st.text_input(
+        "🔍 Search by song title or artist",
+        placeholder="Enter song or artist name..."
     )
 
-    if songs:
+    filtered_songs = [
+        song for song in songs
+        if search.lower() in str(song[1]).lower()
+        or search.lower() in str(song[2]).lower()
+    ]
 
-        search = st.text_input(
-            "🔍 Search your library",
-            placeholder="Search by song title or artist..."
-        )
+    st.write(f"**{len(filtered_songs)} song(s) found**")
 
-        filtered_songs = [
-            song for song in songs
-            if search.lower() in str(song[1]).lower()
-            or search.lower() in str(song[2]).lower()
-        ]
+    if filtered_songs:
 
-        st.caption(
-            f"Showing {len(filtered_songs)} of {len(songs)} songs"
-        )
+        for song in filtered_songs:
 
-        if filtered_songs:
+            render_song_card(song)
 
-            for song in filtered_songs:
+            with st.expander(f"Manage: {song[1]}"):
 
-               
-                render_song_card(song)
+                st.markdown("#### Edit Song")
 
-                # EDIT SONG
-                with st.expander(f"✏️ Edit {song[1]}"):
+                with st.form(f"edit_form_{song[0]}"):
 
-                    with st.form(key=f"edit_form_{song[0]}"):
-
-                        new_title = st.text_input(
-                            "Song Title",
-                            value=song[1]
-                        )
-
-                        new_artist = st.text_input(
-                            "Artist",
-                            value=song[2]
-                        )
-
-                        genres = [
-                            "Pop", "Rock", "Hip-Hop", "Classical",
-                            "Jazz", "Electronic", "Other"
-                        ]
-
-                        new_genre = st.selectbox(
-                            "Genre",
-                            genres,
-                            index=genres.index(song[3])
-                            if song[3] in genres else 0
-                        )
-
-                        new_rating = st.slider(
-                            "Rating",
-                            min_value=0.0,
-                            max_value=5.0,
-                            value=float(song[4]),
-                            step=0.5
-                        )
-
-                        if st.form_submit_button("💾 Save Changes"):
-
-                            if new_title.strip() and new_artist.strip():
-
-                                updated = database.update_song(
-                                    song[0],
-                                    new_title.strip(),
-                                    new_artist.strip(),
-                                    new_genre,
-                                    new_rating
-                                )
-
-                                if updated:
-                                    st.success("Song updated successfully!")
-                                    st.rerun()
-                                else:
-                                    st.error("Could not update song.")
-
-                            else:
-                                st.error(
-                                    "Song title and artist cannot be empty."
-                                )
-
-                # DELETE SONG
-                with st.expander(f"🗑️ Delete {song[1]}"):
-
-                    st.warning(
-                        f"Are you sure you want to delete "
-                        f"'{song[1]}' by {song[2]}?"
+                    new_title = st.text_input(
+                        "Song Title",
+                        value=str(song[1]),
+                        key=f"title_{song[0]}"
                     )
+
+                    new_artist = st.text_input(
+                        "Artist",
+                        value=str(song[2]),
+                        key=f"artist_{song[0]}"
+                    )
+
+                    new_genre = st.text_input(
+                        "Genre",
+                        value=str(song[3]),
+                        key=f"genre_{song[0]}"
+                    )
+
+                    new_rating = st.slider(
+                        "Rating",
+                        min_value=0.0,
+                        max_value=5.0,
+                        value=float(song[4]),
+                        step=0.5,
+                        key=f"rating_{song[0]}"
+                    )
+
+                    update_button = st.form_submit_button(
+                        "💾 Save Changes"
+                    )
+
+                    if update_button:
+
+                        if new_title.strip() and new_artist.strip() and new_genre.strip():
+
+                            database.update_song(
+                                song[0],
+                                new_title.strip(),
+                                new_artist.strip(),
+                                new_genre.strip(),
+                                new_rating
+                            )
+
+                            st.success("Song updated successfully!")
+                            st.rerun()
+
+                        else:
+                            st.error("Please fill in all fields.")
+
+                st.markdown("---")
+
+                st.markdown("#### Delete Song")
+
+                with st.form(f"delete_form_{song[0]}"):
 
                     confirm = st.checkbox(
-                        "Yes, I want to delete this song",
-                        key=f"confirm_delete_{song[0]}"
+                        "I confirm that I want to delete this song.",
+                        key=f"confirm_{song[0]}"
                     )
 
-                    if st.button(
-                        "Delete Song",
-                        key=f"delete_{song[0]}",
-                        disabled=not confirm
-                    ):
+                    delete_button = st.form_submit_button(
+                        "🗑️ Delete Song"
+                    )
 
-                        deleted = database.delete_song(song[0])
+                    if delete_button:
 
-                        if deleted:
+                        if confirm:
+
+                            database.delete_song(song[0])
+
                             st.success("Song deleted successfully!")
                             st.rerun()
+
                         else:
-                            st.error("Song could not be deleted.")
+                            st.warning("Please confirm before deleting.")
+
+    else:
+        st.info("No matching songs found.")
 
 
-# ---------------- ANALYTICS ----------------
+# ---------------------------------
+# ANALYTICS
+# ---------------------------------
 
-elif menu == "📊 Analytics":
-
-    total = database.get_total_songs()
-    artist = database.get_frequent_artist()
-    genre_data = database.get_genre_count()
+elif page == "📊 Analytics":
 
     st.markdown("""
     <div class="hero">
-        <div class="hero-label">UNDERSTAND YOUR MUSIC TASTE</div>
-        <h1>Your Music Insights 📊</h1>
-        <p>Explore the numbers and patterns behind your collection.</p>
+        <h1>📊 Music Analytics</h1>
+        <p>Discover insights about your music collection.</p>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="section-title">Collection Statistics</div>',
-                unsafe_allow_html=True)
+    st.subheader("Collection Statistics")
 
-    c1, c2 = st.columns(2)
+    col1, col2 = st.columns(2)
 
-    with c1:
-        render_stat("🎵", "TOTAL SONGS", total)
-
-    with c2:
+    with col1:
         render_stat(
-            "🏆",
-            "TOP ARTIST",
-            artist[0] if artist else "No Data"
+            "Total Songs",
+            total_songs,
+            "🎵"
         )
 
-    st.markdown('<div class="section-title">Genre Distribution</div>',
-                unsafe_allow_html=True)
-
-    if genre_data:
-
-        df = pd.DataFrame(
-            genre_data,
-            columns=["Genre", "Song Count"]
+    with col2:
+        render_stat(
+            "Unique Artists",
+            len(set(song[2] for song in songs)),
+            "🎤"
         )
 
-        chart_df = df.set_index("Genre")
+    st.markdown("---")
 
-        st.markdown("""
-        <div class="feature-panel">
-            <h3>🎼 Your Music Taste</h3>
-            <p>See how your collection is distributed across genres.</p>
-        </div>
-        """, unsafe_allow_html=True)
+    st.subheader("🎼 Genre Distribution")
+
+    if genre_counts:
+
+        genre_data = pd.DataFrame(
+            list(genre_counts.items()),
+            columns=["Genre", "Number of Songs"]
+        )
+
+        genre_data = genre_data.sort_values(
+            by="Number of Songs",
+            ascending=False
+        )
 
         st.bar_chart(
-            chart_df,
-            color="#a78bfa",
-            height=320
+            genre_data.set_index("Genre")
         )
 
-        st.markdown('<div class="section-title">Detailed Genre Report</div>',
-                    unsafe_allow_html=True)
+        st.dataframe(
+            genre_data,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.markdown("---")
+
+        st.subheader("🎤 Artist Insights")
+
+        artist_counts = Counter(
+            song[2] for song in songs
+        )
+
+        artist_data = pd.DataFrame(
+            artist_counts.most_common(),
+            columns=["Artist", "Number of Songs"]
+        )
 
         st.dataframe(
-            df,
+            artist_data,
             use_container_width=True,
             hide_index=True
         )
 
     else:
-        st.info("Add songs to see your music analytics!")
+        st.info("Add songs to view analytics.")
 
-    st.markdown("""
-    <div class="footer">
-        EVERY NUMBER TELLS A MUSICAL STORY
-    </div>
-    """, unsafe_allow_html=True)
+
+# ---------------------------------
+# FOOTER
+# ---------------------------------
+
+st.markdown("""
+<div class="footer">
+    🎵 Music Library Manager |
+    Made with Python, Streamlit and SQLite 💜
+</div>
+""", unsafe_allow_html=True)
